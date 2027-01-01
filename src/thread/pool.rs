@@ -19,8 +19,8 @@ impl Pool {
         let receiver = Arc::new(Mutex::new(receiver));
 
         let mut _workers = Vec::with_capacity(limit as usize);
-        for _ in 0..limit {
-            _workers.push(Worker::new(receiver.clone()));
+        for number in 1..=limit {
+            _workers.push(Worker::new(number, receiver.clone()));
         }
 
         LOGGER.info(format!("init {} threads", limit));
@@ -43,12 +43,15 @@ struct Worker {
 }
 
 impl Worker {
-    fn new(receiver: Arc<Mutex<Receiver<Job>>>) -> Self {
-        let _thread = thread::spawn(move || loop {
-            let job = receiver.lock().unwrap().recv().unwrap();
+    fn new(number: u8, receiver: Arc<Mutex<Receiver<Job>>>) -> Self {
+        let _thread = thread::Builder::new()
+            .name(number.to_string())
+            .spawn(move || loop {
+                let job = receiver.lock().unwrap().recv().unwrap();
 
-            job.call_box();
-        });
+                job.call_box();
+            })
+            .unwrap();
 
         LOGGER.info("create thread");
         Self { _thread }

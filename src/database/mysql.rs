@@ -82,7 +82,7 @@ impl Pool {
         tx.commit()
     }
 
-    fn get_conn(&self) -> MutexGuard<Conn> {
+    fn get_conn(&self) -> MutexGuard<'_, Conn> {
         loop {
             for m in &self.connections {
                 if let Ok(mg) = m.try_lock() {

@@ -1,5 +1,3 @@
-#![feature(thread_id_value)]
-
 use std::net::IpAddr;
 
 use structopt::StructOpt;
